@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("admins")
+}
+
+model Doctor {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  name        String
+  speciality  String
+  phone       String
+  isAvailable Boolean  @default(false)
+  isOnline    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessions Session[]
+
+  @@map("doctors")
+}
+
+model PharmacyDevice {
+  id        String   @id @default(cuid())
+  deviceId  String   @unique
+  name      String
+  address   String
+  latitude  Float
+  longitude Float
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions Session[]
+
+  @@map("pharmacy_devices")
+}
+
+model Patient {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  age       Int?
+  gender    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions Session[]
+
+  @@map("patients")
+}
+
+model Session {
+  id               String        @id @default(cuid())
+  doctorId         String
+  patientId        String
+  pharmacyDeviceId String
+  status           SessionStatus @default(PENDING)
+  startTime        DateTime?
+  endTime          DateTime?
+  notes            String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  doctor         Doctor         @relation(fields: [doctorId], references: [id])
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  pharmacyDevice PharmacyDevice @relation(fields: [pharmacyDeviceId], references: [id])
+
+  @@map("sessions")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  entity    String
+  entityId  String
+  userId    String?
+  userType  String?
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@map("audit_logs")
+}
+
+enum SessionStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
